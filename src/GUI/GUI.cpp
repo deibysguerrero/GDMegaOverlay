@@ -162,10 +162,85 @@ void GUI::setLateInit(const std::function<void()>& func)
 	lateInit = func;
 }
 
+void GUI::drawToggleButton()
+{
+	// Default on for Android (no physical "Tab" key to open the menu with),
+	// default off on desktop where the hotkey already does the job and an
+	// extra floating button would just be visual clutter.
+#ifdef GEODE_IS_ANDROID
+	constexpr bool defaultEnabled = true;
+#else
+	constexpr bool defaultEnabled = false;
+#endif
+
+	if (!Settings::get<bool>("menu/floating_button/enabled", defaultEnabled))
+		return;
+
+	// While the full menu is open, GUI::toggle() is already reachable from
+	// inside it (and from the hotkey); don't also draw the floating button
+	// on top of everything.
+	if (isVisible)
+		return;
+
+	ImVec2 displaySize = ImGui::GetIO().DisplaySize;
+
+	if (displaySize.x <= 0.f || displaySize.y <= 0.f)
+		return;
+
+	float buttonSize = 64.f * uiSizeFactor;
+	float margin = 24.f * uiSizeFactor;
+
+	ImGui::SetNextWindowPos(
+		{displaySize.x - buttonSize - margin, displaySize.y - buttonSize - margin},
+		ImGuiCond_Always);
+	ImGui::SetNextWindowSize({buttonSize, buttonSize});
+	ImGui::SetNextWindowBgAlpha(0.0f);
+
+	ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, {0.f, 0.f});
+	ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.f);
+
+	ImGui::Begin(
+		"##GDMOFloatingToggleWindow",
+		nullptr,
+		ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings |
+		ImGuiWindowFlags_NoFocusOnAppearing | ImGuiWindowFlags_NoNav | ImGuiWindowFlags_NoBackground);
+
+	ImDrawList* drawList = ImGui::GetWindowDrawList();
+	ImVec2 windowPos = ImGui::GetWindowPos();
+	ImVec2 center = {windowPos.x + buttonSize * 0.5f, windowPos.y + buttonSize * 0.5f};
+	float radius = buttonSize * 0.5f;
+
+	bool hovered = ImGui::IsMouseHoveringRect(windowPos, {windowPos.x + buttonSize, windowPos.y + buttonSize});
+
+	drawList->AddCircleFilled(center, radius, hovered ? IM_COL32(60, 60, 70, 230) : IM_COL32(35, 35, 42, 190), 24);
+	drawList->AddCircle(center, radius, IM_COL32(255, 255, 255, 120), 24, 2.f);
+
+	// Simple hamburger-style glyph (three bars) instead of text, so it
+	// doesn't depend on the loaded font containing any particular glyph.
+	float barWidth = radius * 0.9f;
+	float barHeight = std::max(2.f, radius * 0.1f);
+	float barSpacing = radius * 0.45f;
+	for (int i = -1; i <= 1; i++)
+	{
+		ImVec2 barMin = {center.x - barWidth * 0.5f, center.y + i * barSpacing - barHeight * 0.5f};
+		ImVec2 barMax = {barMin.x + barWidth, barMin.y + barHeight};
+		drawList->AddRectFilled(barMin, barMax, IM_COL32(255, 255, 255, 230), barHeight * 0.5f);
+	}
+
+	ImGui::InvisibleButton("##GDMOFloatingToggleBtn", {buttonSize, buttonSize});
+	if (ImGui::IsItemClicked())
+		GUI::toggle();
+
+	ImGui::End();
+	ImGui::PopStyleVar(2);
+}
+
 void GUI::draw()
 {
 	uiSizeFactor = CCDirector::sharedDirector()->getOpenGLView()->getFrameSize().width / 1920.0f;
 	uiSizeFactor *= Settings::get<float>("menu/ui_scale", 1.f);
+
+	drawToggleButton();
 
 	if (!isVisible && !shortcutLoop)
 		return;
