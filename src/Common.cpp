@@ -1,4 +1,3 @@
-
 #include "Common.h"
 #include "Hacks/AudioChannelControl.h"
 #include "Macrobot/Macrobot.h"
@@ -10,18 +9,19 @@
 #include <fstream>
 #include <imgui.h>
 
+#include <Geode/Geode.hpp>
+using namespace geode::prelude;
+
+#ifdef GEODE_IS_WINDOWS
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
-
+#include <Geode/cocos/platform/third_party/win32/curl/curl.h>
+#endif
 
 #include <Geode/modify/MenuLayer.hpp>
 #include <Geode/modify/PlayLayer.hpp>
-#include <Geode/cocos/platform/third_party/win32/curl/curl.h>
 
 #include <Geode/binding/GameManager.hpp>
-
-#include <Geode/Geode.hpp>
-using namespace geode::prelude;
 
 void Common::calculateFramerate()
 {
@@ -89,6 +89,7 @@ void Common::loadIcons()
 
 void Common::setPriority()
 {
+#ifdef GEODE_IS_WINDOWS
 	static int prev_priority = -1;
 	int priority = Settings::get<int>("general/priority", 2);
 
@@ -115,6 +116,12 @@ void Common::setPriority()
 
 		prev_priority = priority;
 	}
+#else
+	// TODO(android): Win32 process priority classes have no Android equivalent
+	// (apps don't set their own OS scheduling priority the same way). The
+	// "Thread Priority" setting is a no-op on this platform; consider hiding
+	// that control in the GUI on Android instead of leaving it dead.
+#endif
 }
 
 float Common::getTPS()
@@ -313,6 +320,10 @@ void Common::uncompleteLevel()
 	}
 	GJGameLevel* level = PlayLayer::get()->m_level;
 
+	// TODO(android): base::get() + 0x170400 is a raw x86-64 offset into the
+	// Windows GD binary (GameStatsManager::uncompleteLevel). This needs the
+	// equivalent offset reverse-engineered from the Android libcocos2dcpp.so
+	// / libgd.so before this will do anything but crash on Android.
 	//uncompleteLevel()
 	reinterpret_cast<void(__thiscall *)(GameStatsManager*, GJGameLevel*)>(base::get() + 0x170400)(GameStatsManager::sharedState(), level);
 	level->m_practicePercent = 0;
