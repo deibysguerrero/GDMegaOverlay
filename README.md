@@ -7,7 +7,7 @@
 
 ## Description
 
-Open Source, feature-rich, gui-integrated Geometry Dash mod menu. Currently supports Geometry Dash 2.204.
+Open Source, feature-rich, gui-integrated Geometry Dash mod menu. Currently supports Geometry Dash 2.2091.
 
 ![Menu screen](/img/screen.jpg)
 
