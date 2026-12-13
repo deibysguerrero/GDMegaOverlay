@@ -4,9 +4,6 @@
 #include "../util.hpp"
 #include "Settings.hpp"
 
-#include <discord_register.h>
-#include <discord_rpc.h>
-
 #include <Geode/binding/GJGameLevel.hpp>
 #include <Geode/binding/GJAccountManager.hpp>
 #include <Geode/modify/PlayLayer.hpp>
@@ -17,6 +14,9 @@
 using namespace geode::prelude;
 using namespace DiscordRPCManager;
 
+// These hooks are cheap and platform-agnostic (just calling into updateRPC,
+// which is a real implementation on desktop and a no-op stub on Android -
+// see below), so they stay compiled on every platform.
 class $modify(PlayLayer)
 {
 	bool init(GJGameLevel* level, bool unk1, bool unk2)
@@ -64,6 +64,8 @@ class $modify(EditorPauseLayer)
 		EditorPauseLayer::onExitEditor(sender);
 	}
 };
+
+#ifndef GEODE_IS_ANDROID
 
 void DiscordRPCManager::init()
 {
@@ -212,3 +214,17 @@ void DiscordRPCManager::handleDiscordDisconnected(int errorCode, const char* mes
 	log::info("Error Code: {}", errorCode);
 	log::info("Message: {}", message);
 }
+
+#else // GEODE_IS_ANDROID
+
+// TODO(android): Discord RPC has no desktop IPC target to talk to on
+// Android. If this is ever wanted on Android, it would need Discord's
+// *mobile* SDK/API (OAuth + HTTP, totally different integration) rather
+// than the discord-rpc library this desktop code uses. For now the
+// feature is just a documented no-op so the "Discord RPC" checkbox in the
+// Global window doesn't do anything harmful, it just does nothing.
+void DiscordRPCManager::init() {}
+void DiscordRPCManager::updateState() {}
+void DiscordRPCManager::updateRPC(State, GJGameLevel*) {}
+
+#endif
