@@ -59,6 +59,14 @@ namespace GUI
 
 	void draw();
 
+	// Small always-on-top circular button drawn via ImGui that calls
+	// toggle(). There's no physical "Tab" key on touch platforms, so this
+	// is the only way to open the menu there. Shown/hidden based on the
+	// "menu/floating_button/enabled" setting (see draw()'s default, which
+	// is platform-dependent: on by default on Android, off by default on
+	// desktop where the Tab hotkey already works).
+	void drawToggleButton();
+
 	void toggle();
 
 	void addWindow(Window window);
