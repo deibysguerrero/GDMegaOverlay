@@ -13,6 +13,7 @@
 	},
 	"resources": {
 		"files": [
+			"logo.png",
 			"res/hacks/*.json",
 			"res/Style.style",
 			"res/Roboto-Regular.ttf",

@@ -15,6 +15,7 @@ project(GDMegaOverlay LANGUAGES CXX VERSION 1.0.0)
 # Android usa su propio código (src/android), basado solo en hooks de Geode
 if (ANDROID)
   add_library(${PROJECT_NAME} SHARED
+    src/android/Features.cpp
     src/android/Hooks.cpp
     src/android/Menu.cpp
   )
