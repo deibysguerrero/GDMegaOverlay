@@ -1,7 +1,9 @@
 {
 	"geode": "2.0.0-beta.26",
 	"gd": {
-		"win": "2.204"
+		"win": "2.204",
+		"android32": "2.204",
+		"android64": "2.204"
 	},
 	"version": "v2.11.1",
 	"id": "maxnu.gd_mega_overlay",
