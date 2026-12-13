@@ -7,6 +7,9 @@ set(CMAKE_CXX_VISIBILITY_PRESET hidden)
 
 set(SKIP_BUILDING_CODEGEN off)
 
+# Permite dependencias antiguas (nlohmann-json, etc.) con CMake 4
+set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
+
 project(GDMegaOverlay LANGUAGES CXX VERSION 1.0.0)
 
 file(GLOB SOURCES
