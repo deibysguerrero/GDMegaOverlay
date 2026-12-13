@@ -3,6 +3,7 @@
 
 #include "Features.hpp"
 #include "Options.hpp"
+#include "Recorder.hpp"
 
 using namespace geode::prelude;
 
@@ -194,6 +195,21 @@ namespace
 				checkbox("Saltos", "label-jumps", opts::labelJumps);
 				checkbox("CPS", "label-cps", opts::labelCps);
 				checkbox("Indicador de trampas", "label-cheat", opts::labelCheat);
+				ImGui::EndTabItem();
+			}
+
+			if (ImGui::BeginTabItem("Recorder"))
+			{
+				if (ImGui::Button(recorder::isRecording() ? "Detener" : "Grabar nivel"))
+				{
+					if (recorder::isRecording())
+						recorder::stop();
+					else
+						recorder::start();
+				}
+
+				ImGui::TextWrapped("720p, 60 FPS, sin audio. Requiere el mod FFmpeg API.");
+				ImGui::TextWrapped("%s", recorder::status().c_str());
 				ImGui::EndTabItem();
 			}
 

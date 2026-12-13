@@ -18,6 +18,7 @@ if (ANDROID)
     src/android/Features.cpp
     src/android/Hooks.cpp
     src/android/Menu.cpp
+    src/android/Recorder.cpp
   )
   add_subdirectory($ENV{GEODE_SDK} ${CMAKE_CURRENT_BINARY_DIR}/geode)
 
@@ -26,7 +27,8 @@ if (ANDROID)
   CPMAddPackage("gh:matcool/gd-imgui-cocos#934958c68b1f050a8976d893584fa71368c1df1f")
   target_link_libraries(${PROJECT_NAME} imgui-cocos)
 
-  setup_geode_mod(${PROJECT_NAME})
+  # FFmpeg API solo se usa por eventos: no hace falta descargarlo para compilar
+  setup_geode_mod(${PROJECT_NAME} EXTERNALS eclipse.ffmpeg-api:2.0.0)
   return()
 endif()
 

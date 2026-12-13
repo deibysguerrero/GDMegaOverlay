@@ -9,6 +9,7 @@
 #include <Geode/modify/PlayerObject.hpp>
 
 #include "Options.hpp"
+#include "Recorder.hpp"
 
 using namespace geode::prelude;
 
@@ -16,6 +17,14 @@ class $modify(CCScheduler)
 {
 	void update(float dt)
 	{
+		// Al grabar, cada fotograma avanza un tiempo fijo
+		if (recorder::isRecording())
+		{
+			CCScheduler::update(1.f / recorder::fps());
+			recorder::captureFrame();
+			return;
+		}
+
 		CCScheduler::update(opts::speedhack ? dt * opts::speed : dt);
 	}
 };
