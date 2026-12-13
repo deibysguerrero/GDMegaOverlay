@@ -48,21 +48,41 @@ include(cmake/git.cmake)
 
 message("Getting modules\n")
 include(cmake/nhjson.cmake)
-include(cmake/discord-rpc.cmake)
-include(cmake/gdr.cmake)
 set(BUILD_PROGRAMS OFF)
 set(BUILD_SHARED_LIBS OFF)
 set(BUILD_TESTING OFF)
 set(BUILD_EXAMPLES OFF)
-include(cmake/portable-file-dialogs.cmake)
-include(cmake/subprocess.cmake)
 
 target_include_directories(${PROJECT_NAME} PRIVATE
   ${nhjson_SOURCE_DIR}/single_include
-  ${discord-rpc_SOURCE_DIR}/include
-  ${gdr_SOURCE_DIR}/include/gdr
-  ${portable-file-dialogs_SOURCE_DIR}
-  ${subprocess_SOURCE_DIR}/include
 )
 
-target_link_libraries(${PROJECT_NAME} discord-rpc)
+# === Desktop-only dependencies ===
+# discord-rpc, portable-file-dialogs and subprocess only support
+# Windows/macOS/Linux desktop builds: discord-rpc needs a local Discord IPC
+# socket, portable-file-dialogs needs a native OS file picker (GTK/Win32/Cocoa),
+# and subprocess is used here to spawn ffmpeg.exe. None of that exists on
+# Android, so these are skipped entirely for Android builds. Source files
+# that use them are guarded behind `#ifndef GEODE_IS_ANDROID` (see
+# DiscordRPCManager, Macrobot/Record.cpp, Macrobot/Clickpacks.cpp).
+if (NOT ANDROID)
+  include(cmake/discord-rpc.cmake)
+  include(cmake/portable-file-dialogs.cmake)
+  include(cmake/subprocess.cmake)
+
+  target_include_directories(${PROJECT_NAME} PRIVATE
+    ${discord-rpc_SOURCE_DIR}/include
+    ${portable-file-dialogs_SOURCE_DIR}
+    ${subprocess_SOURCE_DIR}/include
+  )
+
+  target_link_libraries(${PROJECT_NAME} discord-rpc)
+else()
+  message(STATUS "Android build: skipping discord-rpc / portable-file-dialogs / subprocess (desktop-only)")
+endif()
+
+include(cmake/gdr.cmake)
+
+target_include_directories(${PROJECT_NAME} PRIVATE
+  ${gdr_SOURCE_DIR}/include/gdr
+)
