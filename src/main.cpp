@@ -456,6 +456,13 @@ void initGUI()
 		if (GUI::hotkey("Toggle Menu", &togglekey))
 			Mod::get()->setSavedValue<int>("menu/togglekey", togglekey);
 
+#ifdef GEODE_IS_ANDROID
+		GUI::checkbox("Floating Toggle Button", "menu/floating_button/enabled", true);
+#else
+		GUI::checkbox("Floating Toggle Button", "menu/floating_button/enabled", false);
+#endif
+		GUI::tooltip("Shows a small floating button you can tap to open/close the menu.\nOn by default on Android since there's no Tab key there.");
+
 		if(GUI::styleCombo.draw())
 		{
 			GUI::loadStyle(GUI::styleCombo.getSelectedFilePath());
