@@ -200,14 +200,14 @@ class $modify(FeaturePlayLayer, PlayLayer)
 		bool drawing = false;
 	};
 
-	bool init(GJGameLevel* level, bool useReplay, bool dontCreateObjects)
+	bool init(GJGameLevel* level, bool dontCreateObjects)
 	{
 		startPositions.clear();
 		startPos = -1;
 		opts::macroRecording = false;
 		opts::macroPlaying = false;
 
-		return PlayLayer::init(level, useReplay, dontCreateObjects);
+		return PlayLayer::init(level, dontCreateObjects);
 	}
 
 	void addObject(GameObject* object)
