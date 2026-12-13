@@ -33,27 +33,27 @@ using namespace geode::prelude;
 // to the user instead of silently doing nothing.
 // TODO(android): if Geode ever exposes an Android "open folder" intent
 // helper, wire it in here instead of the FLAlertLayer fallback.
-static void openFolder(const ghc::filesystem::path& path)
+static void openFolder(const std::filesystem::path& path)
 {
 #ifdef GEODE_IS_WINDOWS
-	ShellExecute(0, NULL, string::wideToUtf8(path.wstring()).c_str(), NULL, NULL, SW_SHOW);
+	ShellExecute(0, NULL, geode::utils::string::pathToString(path).c_str(), NULL, NULL, SW_SHOW);
 #else
-	Common::showWithPriority(FLAlertLayer::create("Folder Path", string::wideToUtf8(path.wstring()).c_str(), "Ok"));
+	Common::showWithPriority(FLAlertLayer::create("Folder Path", geode::utils::string::pathToString(path).c_str(), "Ok"));
 #endif
 }
 
 void init()
 {
-	if (!ghc::filesystem::exists(Mod::get()->getSaveDir() / "macros"))
-		ghc::filesystem::create_directory(Mod::get()->getSaveDir() / "macros");
-	if (!ghc::filesystem::exists(Mod::get()->getSaveDir() / "renders"))
-		ghc::filesystem::create_directory(Mod::get()->getSaveDir() / "renders");
-	if (!ghc::filesystem::exists(Mod::get()->getSaveDir() / "clickpacks"))
-		ghc::filesystem::create_directory(Mod::get()->getSaveDir() / "clickpacks");
-	if (!ghc::filesystem::exists(Mod::get()->getSaveDir() / "styles"))
-		ghc::filesystem::create_directory(Mod::get()->getSaveDir() / "styles");
-	if (!ghc::filesystem::exists(Mod::get()->getSaveDir() / "fonts"))
-		ghc::filesystem::create_directory(Mod::get()->getSaveDir() / "fonts");
+	if (!std::filesystem::exists(Mod::get()->getSaveDir() / "macros"))
+		std::filesystem::create_directory(Mod::get()->getSaveDir() / "macros");
+	if (!std::filesystem::exists(Mod::get()->getSaveDir() / "renders"))
+		std::filesystem::create_directory(Mod::get()->getSaveDir() / "renders");
+	if (!std::filesystem::exists(Mod::get()->getSaveDir() / "clickpacks"))
+		std::filesystem::create_directory(Mod::get()->getSaveDir() / "clickpacks");
+	if (!std::filesystem::exists(Mod::get()->getSaveDir() / "styles"))
+		std::filesystem::create_directory(Mod::get()->getSaveDir() / "styles");
+	if (!std::filesystem::exists(Mod::get()->getSaveDir() / "fonts"))
+		std::filesystem::create_directory(Mod::get()->getSaveDir() / "fonts");
 
 	JsonPatches::init();
 	DiscordRPCManager::init();

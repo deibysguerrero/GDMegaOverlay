@@ -1,4 +1,5 @@
 #pragma once
+#include <Geode/platform/platform.hpp>
 #include <random>
 #include <fstream>
 
@@ -21,7 +22,9 @@ namespace util
 	return c.get(reinterpret_cast<FriendeeClass__*>(v)); \
 }(value)
 
+#ifdef GEODE_IS_WINDOWS
 	inline uintptr_t fmod_base = reinterpret_cast<uintptr_t>(GetModuleHandle("fmod.dll"));
+#endif
 
 	inline std::vector<uint8_t> hexToBytes(const std::string& hex)
 	{
@@ -63,6 +66,7 @@ namespace util
 		return distribution(generator);
 	}
 
+#ifdef GEODE_IS_WINDOWS
 	template <class T>
 	inline bool Write(uint32_t vaddress, const T& value)
 	{
@@ -70,6 +74,14 @@ namespace util
 		VirtualProtectEx(GetCurrentProcess(), reinterpret_cast<void*>(vaddress), 256, PAGE_EXECUTE_READWRITE, &oldProtect);
 		return WriteProcessMemory(GetCurrentProcess(), reinterpret_cast<void*>(vaddress), &value, sizeof(T), NULL);
 	}
+#else
+	// Parchear direcciones de memoria solo está soportado en Windows
+	template <class T>
+	inline bool Write(uint32_t, const T&)
+	{
+		return false;
+	}
+#endif
 
 	template<typename T, std::size_t S>
 	inline std::size_t getElementCount(std::array<T, S> const& array, T elem)
