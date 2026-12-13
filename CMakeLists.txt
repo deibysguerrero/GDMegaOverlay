@@ -12,6 +12,23 @@ set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
 
 project(GDMegaOverlay LANGUAGES CXX VERSION 1.0.0)
 
+# Android usa su propio código (src/android), basado solo en hooks de Geode
+if (ANDROID)
+  add_library(${PROJECT_NAME} SHARED
+    src/android/Hooks.cpp
+    src/android/Menu.cpp
+  )
+  add_subdirectory($ENV{GEODE_SDK} ${CMAKE_CURRENT_BINARY_DIR}/geode)
+
+  set(IMGUI_VERSION "v1.92.4" CACHE STRING "" FORCE)
+  set(IMGUI_HOOK_EARLY OFF CACHE BOOL "" FORCE)
+  CPMAddPackage("gh:matcool/gd-imgui-cocos#934958c68b1f050a8976d893584fa71368c1df1f")
+  target_link_libraries(${PROJECT_NAME} imgui-cocos)
+
+  setup_geode_mod(${PROJECT_NAME})
+  return()
+endif()
+
 file(GLOB SOURCES
   src/*.cpp
   src/*.h
