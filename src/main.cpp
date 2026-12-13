@@ -349,25 +349,7 @@ void initGUI()
 	GUI::addWindow(levelWindow);
 
 	GUI::Window menuSettings("Menu Settings", [] {
-		int snap = Settings::get<int>("menu/window/snap", 10);
-		int snapSize = Settings::get<int>("menu/window/size_snap", 10);
-		float transitionDuration = Settings::get<float>("menu/transition_duration", 0.35f);
 		float windowOpacity = Settings::get<float>("menu/window/opacity", 0.98f);
-
-		if (GUI::dragInt("Window Snap", &snap, 0))
-			Mod::get()->setSavedValue<int>("menu/window/snap", snap);
-
-		GUI::tooltip("Makes window position snap to a grid");
-
-		if (GUI::dragInt("Size Snap", &snapSize, 0))
-			Mod::get()->setSavedValue<int>("menu/window/size_snap", snapSize);
-
-		GUI::tooltip("Makes window size snap to a grid");
-
-		if (GUI::dragFloat("Transition Duration", &transitionDuration, 0))
-			Mod::get()->setSavedValue<float>("menu/transition_duration", transitionDuration);
-
-		GUI::tooltip("Duration of the window transition animation");
 
 		if (GUI::inputFloat("Window Opacity", &windowOpacity, 0.f, 1.f))
 			Mod::get()->setSavedValue<float>("menu/window/opacity", windowOpacity);
@@ -376,9 +358,6 @@ void initGUI()
 
 		GUI::inputFloat("UI Scale", "menu/ui_scale", 1.f, 0.1f, 2.f);
 		GUI::tooltip("Changes how big the menu will appear");
-
-		GUI::checkbox("Title Gradient", "menu/title_gradient/enabled", true);
-		GUI::tooltip("Makes the titlebar color a gradient instead of a solid color");
 
 		GUI::checkbox("Rainbow Menu", "menu/window/rainbow/enabled");
 		GUI::tooltip("Makes the titlebar color cycle over time");
@@ -479,8 +458,6 @@ void initGUI()
 			openFolder(Mod::get()->getResourcesDir());
 		if (GUI::button("Open Save Folder"))
 			openFolder(Mod::get()->getSaveDir());
-		if (GUI::button("Reset Windows"))
-			GUI::resetDefault();
 		if(GUI::button("Show Style Editor"))
 			GUI::windowReferences["Style Editor"]->enabled = true;
 	});

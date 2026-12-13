@@ -249,20 +249,67 @@ void GUI::draw()
 
 	ImGui::GetStyle().ScaleAllSizes(uiSizeFactor);
 
-	for (WindowAction* ac : windowActions)
-		ac->step(ImGui::GetIO().DeltaTime);
-
-	for (Window& w : windows)
+	// Atajos de teclado: ejecutar todos los widgets sin abrir ventana
+	if (shortcutLoop)
 	{
-		if(w.enabled)
-			w.draw();
+		for (Window& w : windows)
+		{
+			if (w.enabled)
+				w.drawContent();
+		}
+		return;
 	}
 
-	float transitionDuration = Settings::get<float>("menu/transition_duration", 0.35f);
+	drawTabbedMenu();
+}
 
-	hideTimer += ImGui::GetIO().DeltaTime;
-	if (hideTimer > transitionDuration)
-		isVisible = false;
+void GUI::drawTabbedMenu()
+{
+	ImVec2 display = ImGui::GetIO().DisplaySize;
+	ImGui::SetNextWindowSize({display.x * 0.6f, display.y * 0.7f}, ImGuiCond_FirstUseEver);
+	ImGui::SetNextWindowPos({display.x * 0.2f, display.y * 0.15f}, ImGuiCond_FirstUseEver);
+
+	bool blurEnabled = Settings::get<bool>("menu/blur/enabled", false);
+	bool blurGD = Settings::get<bool>("menu/blur/gd", false);
+	float opacity = Settings::get<float>("menu/window/opacity", 0.98f);
+	float darkness = Settings::get<float>("menu/blur/darkness", 1.f);
+	ImGui::SetNextWindowBgAlpha(blurEnabled ? (blurGD ? darkness - 0.1f : 1.f) : opacity);
+
+	bool open = true;
+	if (ImGui::Begin("GD Mega Overlay", &open, ImGuiWindowFlags_NoCollapse))
+	{
+		if (blurEnabled && !blurGD)
+			Blur::blurWindowBackground();
+
+		if (!windows.empty() && Settings::get<bool>("menu/box_shadow/enabled", true))
+			windows.front().dropShadow(Settings::get<float>("menu/box_shadow/size", 24.f), 255);
+
+		ImGui::SetWindowFontScale(Settings::get<float>("menu/ui_scale", 1.f));
+
+		if (ImGui::BeginTabBar("##GDMOTabs", ImGuiTabBarFlags_FittingPolicyScroll))
+		{
+			for (Window& w : windows)
+			{
+				if (!w.enabled || !ImGui::BeginTabItem(w.name.c_str()))
+					continue;
+
+				ImGuiWindowFlags childFlags = w.name == "Style Editor" ? ImGuiWindowFlags_MenuBar : 0;
+				if (ImGui::BeginChild("##content", {0.f, 0.f}, false, childFlags))
+				{
+					ImGui::SetWindowFontScale(Settings::get<float>("menu/ui_scale", 1.f));
+					w.drawContent();
+				}
+				ImGui::EndChild();
+				ImGui::EndTabItem();
+			}
+			ImGui::EndTabBar();
+		}
+	}
+	ImGui::End();
+
+	// La X es la forma de cerrar el menú en pantallas táctiles
+	if (!open)
+		toggle();
 }
 
 void GUI::toggle()
@@ -274,64 +321,13 @@ void GUI::toggle()
 	SafeMode::updateAuto();
 	Blur::compileBlurShader();
 
-	isVisible = true;
 	toggled = !toggled;
+	isVisible = toggled;
 																											//isPaused
 	cocos2d::CCEGLView::sharedOpenGLView()->showCursor(toggled || !PlayLayer::get() || (PlayLayer::get() && MBO(bool, PlayLayer::get(), 0x2F17)) || (PlayLayer::get() && PlayLayer::get()->getChildByID("EndLevelLayer")));
 
-	// 🔥🔥🔥🔥
-	hideTimer = toggled ? -FLT_MAX : 0;
-
 	if (!toggled)
 		save();
-
-	for (WindowAction* ac : windowActions)
-		delete ac;
-
-	windowActions.clear();
-
-	int direction = std::rand() % 8 + 1;
-
-	for (Window& w : windows)
-	{
-		uint8_t animationType = (w.name.length() + direction) % 8;
-
-		ImVec2 dir;
-
-		switch (animationType)
-		{
-		case 0:
-			dir = {1400, 1400};
-			break;
-		case 1:
-			dir = {1400, -1400};
-			break;
-		case 2:
-			dir = {-1400, 1400};
-			break;
-		case 3:
-			dir = {-1400, -1400};
-			break;
-		case 4:
-			dir = {-2400, 0};
-			break;
-		case 5:
-			dir = {2400, 0};
-			break;
-		case 6:
-			dir = {0, -2400};
-			break;
-		case 7:
-			dir = {0, 2400};
-			break;
-		}
-
-		float transitionDuration = Settings::get<float>("menu/transition_duration", 0.35f);
-
-		WindowAction* action = WindowAction::create(
-			transitionDuration, &w, toggled ? w.position : ImVec2(w.position.x + dir.x, w.position.y + dir.y));
-		windowActions.push_back(action);
-	}
 }
 
 void GUI::addWindow(Window window)

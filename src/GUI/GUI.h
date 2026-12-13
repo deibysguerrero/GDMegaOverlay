@@ -58,6 +58,7 @@ namespace GUI
 	void setLateInit(const std::function<void()>&func);
 
 	void draw();
+	void drawTabbedMenu();
 
 	// Small always-on-top circular button drawn via ImGui that calls
 	// toggle(). There's no physical "Tab" key on touch platforms, so this

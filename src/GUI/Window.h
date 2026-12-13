@@ -31,6 +31,9 @@ namespace GUI
 
 		void draw();
 
+		// Dibuja solo los widgets, para usarlos dentro de una pestaña
+		void drawContent() { windowFunction(); }
+
 		bool visibleInScreen();
 
 		void customTitlebar();
