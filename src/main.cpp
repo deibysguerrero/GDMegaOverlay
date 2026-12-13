@@ -27,6 +27,21 @@ using namespace geode::prelude;
 #include "GUI/Blur.h"
 #include "GUI/DirectoryCombo.h"
 
+// Opens a folder in the platform's file browser. Only Windows has a direct
+// "open this path" shell call here; on other platforms (Android) there is
+// no equivalent available to a Geode mod yet, so we just surface the path
+// to the user instead of silently doing nothing.
+// TODO(android): if Geode ever exposes an Android "open folder" intent
+// helper, wire it in here instead of the FLAlertLayer fallback.
+static void openFolder(const ghc::filesystem::path& path)
+{
+#ifdef GEODE_IS_WINDOWS
+	ShellExecute(0, NULL, string::wideToUtf8(path.wstring()).c_str(), NULL, NULL, SW_SHOW);
+#else
+	Common::showWithPriority(FLAlertLayer::create("Folder Path", string::wideToUtf8(path.wstring()).c_str(), "Ok"));
+#endif
+}
+
 void init()
 {
 	if (!ghc::filesystem::exists(Mod::get()->getSaveDir() / "macros"))
@@ -454,9 +469,9 @@ void initGUI()
 			ImGui::InputText("Search", &GUI::searchBar);
 
 		if (GUI::button("Open Resources Folder"))
-			ShellExecute(0, NULL, string::wideToUtf8(Mod::get()->getResourcesDir().wstring()).c_str(), NULL, NULL, SW_SHOW);
+			openFolder(Mod::get()->getResourcesDir());
 		if (GUI::button("Open Save Folder"))
-			ShellExecute(0, NULL, string::wideToUtf8(Mod::get()->getSaveDir().wstring()).c_str(), NULL, NULL, SW_SHOW);
+			openFolder(Mod::get()->getSaveDir());
 		if (GUI::button("Reset Windows"))
 			GUI::resetDefault();
 		if(GUI::button("Show Style Editor"))
